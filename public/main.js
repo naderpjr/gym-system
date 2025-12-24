@@ -134,19 +134,20 @@ async function loadStats() {
         document.getElementById('activeMembers').textContent = data.active;
         document.getElementById('expiringMembers').textContent = data.expiring;
 
+        // بارگذاری آمار - بخش آخرین اعضا
         const recentDiv = document.getElementById('recentMembers');
         if (data.recent.length === 0) {
             recentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>هنوز عضوی ثبت نشده است</p></div>';
         } else {
             recentDiv.innerHTML = data.recent.map(m => `
-                        <div style="display: flex; justify-content: space-between; padding: 15px; background: #1a1a1a; border-radius: 10px; margin-bottom: 10px;">
-                            <div>
-                                <strong>${m.firstName} ${m.lastName}</strong>
-                                <div style="color: #6b7280; font-size: 13px; margin-top: 5px;">${m.email}</div>
-                            </div>
-                            <div style="color: #bdbdbdff; font-size: 13px;">${toShamsi(m.startDate)}</div>
-                        </div>
-                    `).join('');
+        <div class="recent-member-card">
+            <div class="recent-member-info">
+                <strong>${m.firstName} ${m.lastName}</strong>
+                <div>${m.email}</div>
+            </div>
+            <div class="recent-member-date">${toShamsi(m.startDate)}</div>
+        </div>
+    `).join('');
         }
     } catch (error) {
         console.error('خطا در بارگذاری آمار:', error);
@@ -171,60 +172,60 @@ async function loadMembers() {
 
         members = await res.json();
 
-        const tableDiv = document.getElementById('membersTable');
-        if (members.length === 0) {
-            tableDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>هنوز عضوی ثبت نشده است</p></div>';
-        } else {
+// بارگذاری اعضا - جدول
+const tableDiv = document.getElementById('membersTable');
+if (members.length === 0) {
+    tableDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>هنوز عضوی ثبت نشده است</p></div>';
+} else {
+    tableDiv.innerHTML = `
+    <div id="membersAlert"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>نام</th>
+                <th>ایمیل</th>
+                <th>تلفن</th>
+                <th>هزینه ماهانه</th>
+                <th>تاریخ شروع</th>
+                <th>تاریخ انقضا</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${members.map(m => {
+                const daysLeft = daysToExpire(m.expiryDate);
+                const isExpired = daysLeft < 0;
+                const isExpiringSoon = daysLeft >= 0 && daysLeft <= 5;
 
-        tableDiv.innerHTML = `
-        <div id="membersAlert"></div>
-        <table>
-            <thead>
-                <tr>
-                    <th>نام</th>
-                    <th>ایمیل</th>
-                    <th>تلفن</th>
-                    <th>هزینه ماهانه</th>
-                    <th>تاریخ شروع</th>
-                    <th>تاریخ انقضا</th>
-                    <th>وضعیت</th>
-                    <th>عملیات</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${members.map(m => {
-                    const daysLeft = daysToExpire(m.expiryDate);
-                    const isExpired = daysLeft < 0;
-                    const isExpiringSoon = daysLeft >= 0 && daysLeft <= 5;
+                let rowClass = '';
+                if (isExpired) rowClass = 'table-row-expired';
+                else if (isExpiringSoon) rowClass = 'table-row-expiring';
 
-                    let rowStyle = '';
-                    if (isExpired) rowStyle = 'border:2px solid #ef4444;';
-                    else if (isExpiringSoon) rowStyle = 'border:2px solid #facc15;';
-
-                    return `
-                    <tr style="${rowStyle}">
-                        <td>${m.firstName} ${m.lastName}</td>
-                        <td>${m.email}</td>
-                        <td>${m.phone}</td>
-                        <td>${m.monthlyFee} AFN</td>
-                        <td>${toShamsi(m.startDate)}</td>
-                        <td>${toShamsi(m.expiryDate)}</td>
-                        <td>
-                            ${isExpired
-                                ? '<span class="badge badge-danger">منقضی</span>'
-                                : isExpiringSoon
-                                    ? '<span class="badge badge-warning">نزدیک انقضا</span>'
-                                    : '<span class="badge badge-success">فعال</span>'}
-                        </td>
-                        <td>
-                            <button class="action-btn btn-delete" onclick="deleteMember('${m.id}')">حذف</button>
-                        </td>
-                    </tr>`;
-                }).join('')}
-            </tbody>
-        </table>
-        `;
-        }
+                return `
+                <tr class="${rowClass}">
+                    <td>${m.firstName} ${m.lastName}</td>
+                    <td>${m.email}</td>
+                    <td>${m.phone}</td>
+                    <td>${m.monthlyFee} AFN</td>
+                    <td>${toShamsi(m.startDate)}</td>
+                    <td>${toShamsi(m.expiryDate)}</td>
+                    <td>
+                        ${isExpired
+                            ? '<span class="badge badge-danger">منقضی</span>'
+                            : isExpiringSoon
+                                ? '<span class="badge badge-warning">نزدیک انقضا</span>'
+                                : '<span class="badge badge-success">فعال</span>'}
+                    </td>
+                    <td>
+                        <button class="action-btn btn-delete" onclick="deleteMember('${m.id}')">حذف</button>
+                    </td>
+                </tr>`;
+            }).join('')}
+        </tbody>
+    </table>
+    `;
+}
     } catch (error) {
         console.error('خطا در بارگذاری اعضا:', error);
     }
