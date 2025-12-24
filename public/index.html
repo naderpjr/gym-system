@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم مدیریت باشگاه</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <!-- صفحه ورود -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <div class="logo-icon">💪</div>
+                <h1>سیستم مدیریت باشگاه</h1>
+                <p class="subtitle">به پنل مدیریت خود خوش آمدید</p>
+            </div>
+
+            <div id="authAlert"></div>
+
+            <div id="loginForm">
+                <div class="input-group">
+                    <label>نام کاربری</label>
+                    <input type="text" id="loginUsername" placeholder="نام کاربری خود را وارد کنید">
+                </div>
+                <div class="input-group">
+                    <label>رمز عبور</label>
+                    <input type="password" id="loginPassword" placeholder="رمز عبور خود را وارد کنید">
+                </div>
+                <button class="btn btn-primary" onclick="login()">ورود</button>
+                <button class="btn btn-secondary" onclick="showRegister()">ثبت نام</button>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <div class="input-group">
+                    <label>نام کاربری</label>
+                    <input type="text" id="regUsername" placeholder="نام کاربری">
+                </div>
+                <div class="input-group">
+                    <label>ایمیل</label>
+                    <input type="email" id="regEmail" placeholder="example@gmail.com">
+                </div>
+                <div class="input-group">
+                    <label>رمز عبور</label>
+                    <input type="password" id="regPassword" placeholder="رمز عبور">
+                </div>
+                <button class="btn btn-primary" onclick="register()">ثبت نام</button>
+                <button class="btn btn-secondary" onclick="showLogin()">بازگشت به ورود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- داشبورد -->
+    <div id="dashboard" class="dashboard">
+        <div class="header">
+            <h1>🏋️ سیستم مدیریت باشگاه</h1>
+            <div class="header-actions">
+                <button class="btn-small btn-nav active" onclick="showSection('stats')">داشبورد</button>
+                <button class="btn-small btn-nav" onclick="showSection('members')">اعضا</button>
+                <button class="btn-small btn-nav" onclick="showSection('addMember')">عضو جدید</button>
+                <button class="btn-small btn-nav" onclick="showSection('sendPlan')">ارسال برنامه</button>
+                <button class="btn-small btn-logout" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <!-- آمار -->
+        <div id="statsSection" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">تعداد کل اعضا</div>
+                    <div class="stat-value" id="totalMembers">0</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">اعضای فعال</div>
+                    <div class="stat-value" id="activeMembers">0</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-label">نزدیک به انقضا</div>
+                    <div class="stat-value" id="expiringMembers">0</div>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h3 class="section-title">آخرین اعضا</h3>
+                <div id="recentMembers"></div>
+            </div>
+        </div>
+
+        <!-- لیست اعضا -->
+        <div id="membersSection" class="content-section">
+            <h2 class="section-title">لیست اعضا</h2>
+            <div id="membersTable"></div>
+        </div>
+
+        <!-- افزودن عضو -->
+        <div id="addMemberSection" class="content-section">
+            <h2 class="section-title">افزودن عضو جدید</h2>
+            <div id="addMemberAlert"></div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>نام</label>
+                    <input type="text" id="firstName" placeholder="نام">
+                </div>
+                <div class="input-group">
+                    <label>نام خانوادگی</label>
+                    <input type="text" id="lastName" placeholder="نام خانوادگی">
+                </div>
+                <div class="input-group">
+                    <label>ایمیل</label>
+                    <input type="email" id="email" placeholder="example@gmail.com">
+                </div>
+                <div class="input-group">
+                    <label>شماره تلفن</label>
+                    <input type="tel" id="phone" placeholder="0799123456">
+                </div>
+                <div class="input-group">
+                    <label>هزینه ماهانه (افغانی)</label>
+                    <input type="number" id="monthlyFee" placeholder="1000">
+                </div>
+                <div class="input-group">
+                    <label>تاریخ شروع</label>
+                    <input type="date" id="startDate">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addMember()">افزودن عضو</button>
+        </div>
+
+        <!-- ارسال برنامه -->
+        <div id="sendPlanSection" class="content-section">
+            <h2 class="section-title">ارسال برنامه تمرینی / غذایی</h2>
+            <div id="planAlert"></div>
+            <div class="input-group">
+                <label>انتخاب عضو</label>
+                <select id="planMember">
+                    <option value="">انتخاب کنید...</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>عنوان برنامه</label>
+                <input type="text" id="planTitle" placeholder="برنامه تمرینی هفته اول">
+            </div>
+            <div class="input-group">
+                <label>محتوای برنامه</label>
+                <textarea id="planContent" rows="10" placeholder="شنبه: سینه و سه سر
+یکشنبه: پشت و دو سر
+..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="sendPlan()">ارسال برنامه به ایمیل</button>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let members = [];
+
+        // تبدیل تاریخ میلادی به شمسی
+        function toShamsi(date) {
+            const d = new Date(date);
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            return d.toLocaleDateString('fa-IR', options);
+        }
+
+        // تبدیل تاریخ شمسی به میلادی (تقریبی)
+        function getCurrentShamsiDate() {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        }
+
+        // نمایش بخش‌ها
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active'));
+
+            if (section === 'stats') {
+                document.getElementById('statsSection').classList.add('active');
+                event.target.classList.add('active');
+                loadStats();
+            } else if (section === 'members') {
+                document.getElementById('membersSection').classList.add('active');
+                event.target.classList.add('active');
+                loadMembers();
+            } else if (section === 'addMember') {
+                document.getElementById('addMemberSection').classList.add('active');
+                event.target.classList.add('active');
+                document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+            } else if (section === 'sendPlan') {
+                document.getElementById('sendPlanSection').classList.add('active');
+                event.target.classList.add('active');
+                loadMembersForPlan();
+            }
+        }
+
+        // نمایش فرم ثبت نام
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        // ثبت نام
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showAlert('authAlert', 'ثبت نام موفقیت‌آمیز بود! در حال ورود...', 'success');
+                    setTimeout(() => {
+                        token = data.token;
+                        localStorage.setItem('token', token);
+                        showDashboard();
+                    }, 1500);
+                } else {
+                    showAlert('authAlert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('authAlert', 'خطا در ارتباط با سرور', 'error');
+            }
+        }
+
+        // ورود
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    showDashboard();
+                } else {
+                    showAlert('authAlert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('authAlert', 'خطا در ارتباط با سرور', 'error');
+            }
+        }
+
+        // خروج
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        // نمایش داشبورد
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadStats();
+        }
+
+        // بارگذاری آمار
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await res.json();
+
+                document.getElementById('totalMembers').textContent = data.total;
+                document.getElementById('activeMembers').textContent = data.active;
+                document.getElementById('expiringMembers').textContent = data.expiring;
+
+                const recentDiv = document.getElementById('recentMembers');
+                if (data.recent.length === 0) {
+                    recentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>هنوز عضوی ثبت نشده است</p></div>';
+                } else {
+                    recentDiv.innerHTML = data.recent.map(m => `
+                        <div style="display: flex; justify-content: space-between; padding: 15px; background: #f9fafb; border-radius: 10px; margin-bottom: 10px;">
+                            <div>
+                                <strong>${m.firstName} ${m.lastName}</strong>
+                                <div style="color: #6b7280; font-size: 13px; margin-top: 5px;">${m.email}</div>
+                            </div>
+                            <div style="color: #6b7280; font-size: 13px;">${toShamsi(m.startDate)}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('خطا در بارگذاری آمار:', error);
+            }
+        }
+
+        // بارگذاری اعضا
+        async function loadMembers() {
+            try {
+                const res = await fetch('/api/members', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                members = await res.json();
+
+                const tableDiv = document.getElementById('membersTable');
+                if (members.length === 0) {
+                    tableDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>هنوز عضوی ثبت نشده است</p></div>';
+                } else {
+                    tableDiv.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>نام</th>
+                                    <th>ایمیل</th>
+                                    <th>تلفن</th>
+                                    <th>هزینه ماهانه</th>
+                                    <th>تاریخ شروع</th>
+                                    <th>تاریخ انقضا</th>
+                                    <th>وضعیت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${members.map(m => {
+                        const isActive = new Date(m.expiryDate) > new Date();
+                        return `
+                                        <tr>
+                                            <td>${m.firstName} ${m.lastName}</td>
+                                            <td>${m.email}</td>
+                                            <td>${m.phone}</td>
+                                            <td>${m.monthlyFee} AFN</td>
+                                            <td>${toShamsi(m.startDate)}</td>
+                                            <td>${toShamsi(m.expiryDate)}</td>
+                                            <td><span class="badge ${isActive ? 'badge-success' : 'badge-danger'}">${isActive ? 'فعال' : 'منقضی'}</span></td>
+                                            <td><button class="action-btn btn-delete" onclick="deleteMember('${m.id}')">حذف</button></td>
+                                        </tr>
+                                    `;
+                    }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                console.error('خطا در بارگذاری اعضا:', error);
+            }
+        }
+
+        // افزودن عضو
+        async function addMember() {
+            const member = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                monthlyFee: document.getElementById('monthlyFee').value,
+                startDate: document.getElementById('startDate').value
+            };
+
+            try {
+                const res = await fetch('/api/members', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(member)
+                });
+
+                if (res.ok) {
+                    showAlert('addMemberAlert', 'عضو با موفقیت اضافه شد!', 'success');
+                    document.getElementById('firstName').value = '';
+                    document.getElementById('lastName').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('phone').value = '';
+                    document.getElementById('monthlyFee').value = '';
+                    loadStats();
+                } else {
+                    showAlert('addMemberAlert', 'خطا در افزودن عضو', 'error');
+                }
+            } catch (error) {
+                showAlert('addMemberAlert', 'خطا در ارتباط با سرور', 'error');
+            }
+        }
+
+        // حذف عضو
+        async function deleteMember(id) {
+            if (!confirm('آیا از حذف این عضو مطمئن هستید؟')) return;
+
+            try {
+                const res = await fetch(`/api/members/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    loadMembers();
+                    loadStats();
+                }
+            } catch (error) {
+                alert('خطا در حذف عضو');
+            }
+        }
+
+        // بارگذاری اعضا برای ارسال برنامه
+        async function loadMembersForPlan() {
+            try {
+                const res = await fetch('/api/members', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const members = await res.json();
+                const select = document.getElementById('planMember');
+                select.innerHTML = '<option value="">انتخاب کنید...</option>' +
+                    members.map(m => `<option value="${m.id}">${m.firstName} ${m.lastName}</option>`).join('');
+            } catch (error) {
+                console.error('خطا در بارگذاری اعضا:', error);
+            }
+        }
+
+        // ارسال برنامه
+        async function sendPlan() {
+            const memberId = document.getElementById('planMember').value;
+            const title = document.getElementById('planTitle').value;
+            const content = document.getElementById('planContent').value;
+
+            if (!memberId || !title || !content) {
+                showAlert('planAlert', 'لطفاً تمام فیلدها را پر کنید', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/send-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ memberId, title, content })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showAlert('planAlert', 'برنامه با موفقیت ارسال شد!', 'success');
+                    document.getElementById('planTitle').value = '';
+                    document.getElementById('planContent').value = '';
+                } else {
+                    showAlert('planAlert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('planAlert', 'خطا در ارسال برنامه', 'error');
+            }
+        }
+
+        // نمایش پیام
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => alert.innerHTML = '', 5000);
+        }
+
+        // بررسی ورود در بارگذاری صفحه
+        if (token) {
+            showDashboard();
+        }
+
+        // تاریخ پیش‌فرض
+        document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+
+</html>
