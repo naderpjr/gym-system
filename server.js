@@ -62,10 +62,10 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASSWORD) {
 // Middleware احراز هویت
 function auth(req, res, next) {
   const token = req.headers['authorization']?.split(' ')[1];
-  if (!token) return res.status(401).json({ message: 'دسترسی غیرمجاز' });
+  if (!token) return res.status(401).json({ message: 'Not Allowed to use.' });
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ message: 'توکن نامعتبر' });
+    if (err) return res.status(403).json({ message: 'Wrong Token' });
     req.user = user;
     next();
   });
@@ -83,7 +83,7 @@ app.post('/api/register', async (req, res) => {
     const data = await readData();
 
     if (data.users.find(u => u.username === username)) {
-      return res.status(400).json({ message: 'نام کاربری قبلاً وجود دارد' });
+      return res.status(400).json({ message: 'Username exist.' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -101,7 +101,7 @@ app.post('/api/register', async (req, res) => {
     const token = jwt.sign({ id: newUser.id, username }, JWT_SECRET);
     res.json({ token, user: { id: newUser.id, username, email } });
   } catch (error) {
-    res.status(500).json({ message: 'خطا در ثبت نام' });
+    res.status(500).json({ message: 'Error in Login' });
   }
 });
 
@@ -112,13 +112,13 @@ app.post('/api/login', async (req, res) => {
 
     const user = data.users.find(u => u.username === username);
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: 'نام کاربری یا رمز عبور اشتباه است' });
+      return res.status(401).json({ message: 'Wrong password or email' });
     }
 
     const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET);
     res.json({ token, user: { id: user.id, username: user.username, email: user.email } });
   } catch (error) {
-    res.status(500).json({ message: 'خطا در ورود' });
+    res.status(500).json({ message: 'Error in login' });
   }
 });
 
@@ -144,7 +144,7 @@ app.get('/api/stats', auth, async (req, res) => {
       recent: userMembers.slice(-5).reverse()
     });
   } catch (error) {
-    res.status(500).json({ message: 'خطا در دریافت آمار' });
+    res.status(500).json({ message: 'Error in receiving stats' });
   }
 });
 
@@ -154,7 +154,7 @@ app.get('/api/members', auth, async (req, res) => {
     const members = data.members.filter(m => m.userId === req.user.id);
     res.json(members);
   } catch (error) {
-    res.status(500).json({ message: 'خطا در دریافت اعضا' });
+    res.status(500).json({ message: 'Error in fetching members' });
   }
 });
 
@@ -184,7 +184,7 @@ app.post('/api/members', auth, async (req, res) => {
     await writeData(data);
     res.json(newMember);
   } catch (error) {
-    res.status(500).json({ message: 'خطا در افزودن عضو' });
+    res.status(500).json({ message: 'Error in adding member' });
   }
 });
 
@@ -193,16 +193,16 @@ app.delete('/api/members/:id', auth, async (req, res) => {
     const data = await readData();
     data.members = data.members.filter(m => !(m.id === req.params.id && m.userId === req.user.id));
     await writeData(data);
-    res.json({ message: 'عضو حذف شد' });
+    res.json({ message: 'Member deleted' });
   } catch (error) {
-    res.status(500).json({ message: 'خطا در حذف عضو' });
+    res.status(500).json({ message: 'Error in deleting member' });
   }
 });
 
 app.post('/api/send-plan', auth, async (req, res) => {
   try {
     if (!transporter) {
-      return res.status(400).json({ message: 'ایمیل تنظیم نشده است. لطفاً فایل .env را بررسی کنید.' });
+      return res.status(400).json({ message: 'Set Email and check env file.' });
     }
 
     const { memberId, title, content } = req.body;
@@ -210,10 +210,10 @@ app.post('/api/send-plan', auth, async (req, res) => {
 
     const member = data.members.find(m => m.id === memberId && m.userId === req.user.id);
     if (!member) {
-      return res.status(404).json({ message: 'عضو یافت نشد' });
+      return res.status(404).json({ message: 'Members not found' });
     }
 
-    console.log('📧 در حال ارسال ایمیل به:', member.email);
+    console.log('📧 Sending Email to:', member.email);
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
@@ -234,11 +234,11 @@ ${content}
     };
 
     await transporter.sendMail(mailOptions);
-    console.log('✅ ایمیل با موفقیت ارسال شد');
-    res.json({ message: 'برنامه با موفقیت ارسال شد' });
+    console.log('✅ Email was sent successfully');
+    res.json({ message: 'The practice guide was sent successfully' });
   } catch (error) {
-    console.error('❌ خطا در ارسال ایمیل:', error);
-    res.status(500).json({ message: 'خطا در ارسال ایمیل: ' + error.message });
+    console.error('❌ Error in sending email:', error);
+    res.status(500).json({ message: 'Error in sending email: ' + error.message });
   }
 });
 
@@ -273,12 +273,12 @@ if (transporter) {
         }
       }
     } catch (error) {
-      console.error('خطا در ارسال یادآوری:', error);
+      console.error('Error in sending the expiry warning:', error);
     }
   });
 }
 
 app.listen(PORT, () => {
-  console.log(`✅ سرور در حال اجرا: http://localhost:${PORT}`);
-  console.log(`📧 ایمیل: ${transporter ? 'فعال' : 'غیرفعال'}`);
+  console.log(`✅ Server is running on: http://localhost:${PORT}`);
+  console.log(`📧 Email: ${transporter ? 'Active' : 'Deactive'}`);
 });
