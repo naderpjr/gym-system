@@ -163,7 +163,6 @@ app.post('/api/members', auth, async (req, res) => {
     const { firstName, lastName, email, phone, monthlyFee, startDate } = req.body;
     const data = await readData();
 
-    console.log("data.members: ", data.members);
 
     const start = new Date(startDate);
     const expiry = new Date(start);
