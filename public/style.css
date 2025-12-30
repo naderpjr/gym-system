@@ -533,3 +533,40 @@ tbody tr:hover {
         font-size: 64px;
     }
 }
+
+.server-status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #e5e7eb;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-family: sans-serif;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+}
+
+.server-status .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: gray;
+}
+
+.server-status.ok .dot {
+    background: #22c55e;
+}
+
+.server-status.error .dot {
+    background: #ef4444;
+}
+
+#last-ping {
+    font-size: 12px;
+    opacity: 0.7;
+}

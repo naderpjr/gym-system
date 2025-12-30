@@ -172,12 +172,12 @@ async function loadMembers() {
 
         members = await res.json();
 
-// بارگذاری اعضا - جدول
-const tableDiv = document.getElementById('membersTable');
-if (members.length === 0) {
-    tableDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>هنوز عضوی ثبت نشده است</p></div>';
-} else {
-    tableDiv.innerHTML = `
+        // بارگذاری اعضا - جدول
+        const tableDiv = document.getElementById('membersTable');
+        if (members.length === 0) {
+            tableDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>هنوز عضوی ثبت نشده است</p></div>';
+        } else {
+            tableDiv.innerHTML = `
     <div id="membersAlert"></div>
     <table>
         <thead>
@@ -212,10 +212,10 @@ if (members.length === 0) {
                     <td>${toShamsi(m.expiryDate)}</td>
                     <td>
                         ${isExpired
-                            ? '<span class="badge badge-danger">منقضی</span>'
-                            : isExpiringSoon
-                                ? '<span class="badge badge-warning">نزدیک انقضا</span>'
-                                : '<span class="badge badge-success">فعال</span>'}
+                        ? '<span class="badge badge-danger">منقضی</span>'
+                        : isExpiringSoon
+                            ? '<span class="badge badge-warning">نزدیک انقضا</span>'
+                            : '<span class="badge badge-success">فعال</span>'}
                     </td>
                     <td>
                         <button class="action-btn btn-delete" onclick="deleteMember('${m.id}')">حذف</button>
@@ -225,7 +225,7 @@ if (members.length === 0) {
         </tbody>
     </table>
     `;
-}
+        }
     } catch (error) {
         console.error('خطا در بارگذاری اعضا:', error);
     }
@@ -365,3 +365,39 @@ if (token) {
 
 // تاریخ پیش‌فرض
 document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+
+const statusBox = document.getElementById('server-status');
+const statusText = document.getElementById('status-text');
+const lastPing = document.getElementById('last-ping');
+
+async function pingServer() {
+    try {
+        const res = await fetch('/api/ping');
+        const data = await res.json();
+
+        statusBox.classList.remove('error');
+        statusBox.classList.add('ok');
+
+        statusText.textContent = 'Server is alive';
+        lastPing.textContent = 'Last ping: ' + new Date().toLocaleTimeString();
+
+        console.log('✅ Ping success:', data);
+    } catch (err) {
+        statusBox.classList.remove('ok');
+        statusBox.classList.add('error');
+
+        statusText.textContent = 'Server is down';
+        lastPing.textContent = '';
+
+        console.error('❌ Ping failed:', err);
+    }
+}
+
+// اولین پینگ وقتی صفحه لود شد
+pingServer();
+
+// هر 30 دقیقه (1800000 ms)
+setInterval(pingServer, 30 * 60 * 1000);
+
+// اگر خواستی 1 ساعت:
+// setInterval(pingServer, 60 * 60 * 1000);

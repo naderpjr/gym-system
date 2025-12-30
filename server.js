@@ -163,6 +163,8 @@ app.post('/api/members', auth, async (req, res) => {
     const { firstName, lastName, email, phone, monthlyFee, startDate } = req.body;
     const data = await readData();
 
+    console.log("data.members: ", data.members);
+
     const start = new Date(startDate);
     const expiry = new Date(start);
     expiry.setMonth(expiry.getMonth() + 1);
@@ -277,6 +279,20 @@ if (transporter) {
     }
   });
 }
+
+app.get('/api/ping', (req, res) => {
+  const now = new Date();
+
+  console.log('🟢 Ping received:', now.toISOString());
+
+  res.json({
+    status: 'ok',
+    message: 'Server is alive',
+    time: now.toISOString(),
+    uptime: process.uptime() // ثانیه
+  });
+});
+
 
 app.listen(PORT, () => {
   console.log(`✅ Server is running on: http://localhost:${PORT}`);
