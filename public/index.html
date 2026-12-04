@@ -1,170 +1,49 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سیستم مدیریت باشگاه</title>
-    <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مدیریت باشگاه</title>
+  <link rel="stylesheet" href="/css/app.css">
 </head>
-
 <body>
-    <!-- صفحه ورود -->
-    <div id="loginPage" class="login-container">
-        <div class="login-box">
-            <div class="logo">
-                <h1>سیستم مدیریت باشگاه</h1>
-                <p class="subtitle">به پنل مدیریت خود خوش آمدید</p>
-            </div>
+  <main id="login" class="login" hidden>
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <h1 id="loginTitle">مدیریت باشگاه</h1>
+      <p>برای ادامه وارد حساب خود شوید</p>
+      <div class="field">
+        <label for="loginUsername">نام کاربری</label>
+        <input id="loginUsername" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="loginPassword">رمز عبور</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn primary block">ورود</button>
+    </form>
+  </main>
 
-            <div id="authAlert"></div>
-
-            <div id="loginForm">
-                <div class="input-group">
-                    <label>نام کاربری</label>
-                    <input type="text" id="loginUsername" placeholder="نام کاربری خود را وارد کنید">
-                </div>
-                <div class="input-group">
-                    <label>رمز عبور</label>
-                    <input type="password" id="loginPassword" placeholder="رمز عبور خود را وارد کنید">
-                </div>
-                <button class="btn btn-primary" onclick="login()">ورود</button>
-                <!-- <button class="btn btn-secondary" onclick="showRegister()">ثبت نام</button> -->
-            </div>
-            <!-- 
-            <div id="registerForm" style="display: none;">
-                <div class="input-group">
-                    <label>نام کاربری</label>
-                    <input type="text" id="regUsername" placeholder="نام کاربری">
-                </div>
-                <div class="input-group">
-                    <label>ایمیل</label>
-                    <input type="email" id="regEmail" placeholder="example@gmail.com">
-                </div>
-                <div class="input-group">
-                    <label>رمز عبور</label>
-                    <input type="password" id="regPassword" placeholder="رمز عبور">
-                </div>
-                <button class="btn btn-primary" onclick="register()">ثبت نام</button>
-                <button class="btn btn-secondary" onclick="showLogin()">بازگشت به ورود</button>
-            </div> -->
-        </div>
+  <div id="app" class="app" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand" id="brand">باشگاه</div>
+      <nav id="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="who" id="who"></div>
+        <button class="btn ghost block" id="changePassword">تغییر رمز عبور</button>
+        <button class="btn ghost block" id="logout">خروج</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon menu" id="menu" aria-label="منو">☰</button>
+        <h2 id="pageTitle"></h2>
+        <div class="server" id="server"><span class="dot"></span><span id="serverText"></span></div>
+      </header>
+      <section id="view" class="view"></section>
     </div>
+  </div>
 
-    <!-- داشبورد -->
-    <div id="dashboard" class="dashboard">
-        <div class="header">
-            <h1> سیستم مدیریت باشگاه</h1>
-            <div class="header-actions">
-                <button class="btn-small btn-nav active" onclick="showSection('stats')">داشبورد</button>
-                <button class="btn-small btn-nav" onclick="showSection('members')">اعضا</button>
-                <button class="btn-small btn-nav" onclick="showSection('addMember')">عضو جدید</button>
-                <button class="btn-small btn-nav" onclick="showSection('sendPlan')">ارسال برنامه</button>
-                <button class="btn-small btn-logout" onclick="logout()">خروج</button>
-            </div>
-        </div>
-
-        <div id="server-status" class="server-status">
-            <span class="dot"></span>
-            <span id="status-text">Checking server...</span>
-            <span id="last-ping"></span>
-        </div>
-
-
-        <!-- آمار -->
-        <div id="statsSection" class="content-section active">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">تعداد کل اعضا</div>
-                    <div class="stat-value" id="totalMembers">0</div>
-                </div>
-                <div class="stat-card green">
-                    <div class="stat-label">اعضای فعال</div>
-                    <div class="stat-value" id="activeMembers">0</div>
-                </div>
-                <div class="stat-card orange">
-                    <div class="stat-label">نزدیک به انقضا</div>
-                    <div class="stat-value" id="expiringMembers">0</div>
-                </div>
-            </div>
-
-            <div
-                style="background: #1a1a1a; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.689);">
-                <h3 class="section-title">آخرین اعضا</h3>
-                <div id="recentMembers"></div>
-            </div>
-        </div>
-
-        <!-- لیست اعضا -->
-        <div id="membersSection" class="content-section">
-            <h2 class="section-title">لیست اعضا</h2>
-            <div id="membersAlert"></div>
-
-            <div id="membersTable"></div>
-        </div>
-
-        <!-- افزودن عضو -->
-        <div id="addMemberSection" class="content-section">
-            <h2 class="section-title">افزودن عضو جدید</h2>
-            <div id="addMemberAlert"></div>
-            <div class="form-grid">
-                <div class="input-group">
-                    <label>نام</label>
-                    <input type="text" id="firstName" placeholder="نام">
-                </div>
-                <div class="input-group">
-                    <label>نام خانوادگی</label>
-                    <input type="text" id="lastName" placeholder="نام خانوادگی">
-                </div>
-                <div class="input-group">
-                    <label>ایمیل</label>
-                    <input type="email" id="email" placeholder="example@gmail.com">
-                </div>
-                <div class="input-group">
-                    <label>شماره تلفن</label>
-                    <input type="tel" id="phone" placeholder="0799123456">
-                </div>
-                <div class="input-group">
-                    <label>هزینه ماهانه (افغانی)</label>
-                    <input type="number" id="monthlyFee" placeholder="1000">
-                </div>
-                <div class="input-group">
-                    <label>تاریخ شروع</label>
-                    <input type="date" id="startDate">
-                </div>
-            </div>
-            <button class="btn btn-primary" onclick="addMember()">افزودن عضو</button>
-        </div>
-
-        <!-- ارسال برنامه -->
-        <div id="sendPlanSection" class="content-section">
-            <h2 class="section-title">ارسال برنامه تمرینی / غذایی</h2>
-            <div id="planAlert"></div>
-            <div class="input-group">
-                <label>انتخاب عضو</label>
-                <select id="planMember">
-                    <option value="">انتخاب کنید...</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label>عنوان برنامه</label>
-                <input type="text" id="planTitle" placeholder="برنامه تمرینی هفته اول">
-            </div>
-            <div class="input-group">
-                <label>محتوای برنامه</label>
-                <textarea id="planContent" rows="10" placeholder="شنبه: سینه و سه سر
-یکشنبه: پشت و دو سر
-..."></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="sendPlan()">ارسال برنامه به ایمیل</button>
-        </div>
-    </div>
-
-
-    <!-- <div class=".footer">ساخته شده توسط مونالوکس</div> -->
-
-
-    <script src="./main.js"></script>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/js/app.js"></script>
 </body>
-
 </html>
